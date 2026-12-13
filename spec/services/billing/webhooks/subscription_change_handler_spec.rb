@@ -18,12 +18,11 @@ RSpec.describe Billing::Webhooks::SubscriptionChangeHandler, type: :service do
       id: "sub_updated",
       status: "active",
       items: double("items", data: [
-        double("item", price: double("price", id: nil))
+        double("item", price: double("price", id: nil), current_period_end: 30.days.from_now.to_i)
       ])
     )
     # rubocop:enable RSpec/VerifiedDoubles
     allow(fake_stripe_sub).to receive(:[]).with("cancel_at").and_return(nil)
-    allow(fake_stripe_sub).to receive(:[]).with("current_period_end").and_return(30.days.from_now.to_i)
     allow(fake_stripe_sub).to receive(:[]).with("trial_end").and_return(nil)
     allow(fake_subscriptions).to receive(:retrieve).with("sub_updated").and_return(fake_stripe_sub)
   end

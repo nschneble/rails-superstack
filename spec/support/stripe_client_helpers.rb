@@ -6,11 +6,10 @@ RSpec.shared_context "with Stripe subscription builder" do
       id: "sub_test",
       status: "active",
       items: double("items", data: [
-        double("item", price: double("price", id: price_id))
+        double("item", price: double("price", id: price_id), current_period_end:)
       ])
     )
     allow(sub).to receive(:[]).with("cancel_at").and_return(cancel_at)
-    allow(sub).to receive(:[]).with("current_period_end").and_return(current_period_end)
     allow(sub).to receive(:[]).with("trial_end").and_return(trial_end)
     sub
   end
