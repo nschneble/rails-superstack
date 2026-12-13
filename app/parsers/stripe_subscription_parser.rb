@@ -4,12 +4,14 @@ class StripeSubscriptionParser < BaseParser
   class UnknownPriceError < StandardError; end
 
   def call(value)
+    item = value.items.data.first
+
     {
       stripe_subscription_id: value.id,
-      plan: resolve_plan(value.items.data.first&.price&.id),
+      plan: resolve_plan(item&.price&.id),
       status: value.status,
       cancel_at: format_timestamp(value["cancel_at"]),
-      current_period_end_at: format_timestamp(value["current_period_end"]),
+      current_period_end_at: format_timestamp(item&.current_period_end),
       trial_ends_at: format_timestamp(value["trial_end"])
     }
   end

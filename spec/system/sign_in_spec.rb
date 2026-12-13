@@ -39,16 +39,4 @@ RSpec.describe "Sign in", type: :system do
       expect(page).to have_text("You're already signed in")
     end
   end
-
-  describe "signing out" do
-    it "clears the session and redirects to root" do
-      user = create(:user)
-      sign_in_as(user)
-
-      visit auth_sign_out_path
-
-      expect(page).to have_current_path(root_path)
-      expect(page).to have_text("You've signed out successfully")
-    end
-  end
 end

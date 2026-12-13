@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Billing::ProcessWebhookEventService, type: :service do
   include_context "with stubbed Stripe client"
+
   let(:stripe_event_id) { "evt_#{SecureRandom.hex(8)}" }
 
   def call(event_type:, payload:)
@@ -43,12 +44,11 @@ RSpec.describe Billing::ProcessWebhookEventService, type: :service do
         id: "sub_test",
         status: "active",
         items: double("items", data: [
-          double("item", price: double("price", id: nil))
+          double("item", price: double("price", id: nil), current_period_end: 30.days.from_now.to_i)
         ])
       )
       # rubocop:enable RSpec/VerifiedDoubles
       allow(fake_stripe_sub).to receive(:[]).with("cancel_at").and_return(nil)
-      allow(fake_stripe_sub).to receive(:[]).with("current_period_end").and_return(30.days.from_now.to_i)
       allow(fake_stripe_sub).to receive(:[]).with("trial_end").and_return(nil)
       allow(fake_subscriptions).to receive(:retrieve).with("sub_test").and_return(fake_stripe_sub)
     end
@@ -145,9 +145,8 @@ RSpec.describe Billing::ProcessWebhookEventService, type: :service do
         "status" => "active",
         "customer" => "cus_update_test",
         "cancel_at" => nil,
-        "current_period_end" => 30.days.from_now.to_i,
         "trial_end" => nil,
-        "items" => { "data" => [ { "price" => { "id" => nil } } ] }
+        "items" => { "data" => [ { "price" => { "id" => nil }, "current_period_end" => 30.days.from_now.to_i } ] }
       }
     end
 
@@ -160,12 +159,11 @@ RSpec.describe Billing::ProcessWebhookEventService, type: :service do
         id: "sub_updated",
         status: "active",
         items: double("items", data: [
-          double("item", price: double("price", id: nil))
+          double("item", price: double("price", id: nil), current_period_end: 30.days.from_now.to_i)
         ])
       )
       # rubocop:enable RSpec/VerifiedDoubles
       allow(fake_sub_updated).to receive(:[]).with("cancel_at").and_return(nil)
-      allow(fake_sub_updated).to receive(:[]).with("current_period_end").and_return(30.days.from_now.to_i)
       allow(fake_sub_updated).to receive(:[]).with("trial_end").and_return(nil)
       allow(fake_subscriptions).to receive(:retrieve).with("sub_updated").and_return(fake_sub_updated)
     end
@@ -202,12 +200,11 @@ RSpec.describe Billing::ProcessWebhookEventService, type: :service do
       id:,
       status:,
       items: double("items", data: [
-        double("item", price: double("price", id: price_id))
+        double("item", price: double("price", id: price_id), current_period_end:)
       ])
     )
     # rubocop:enable RSpec/VerifiedDoubles
     allow(subscription).to receive(:[]).with("cancel_at").and_return(cancel_at)
-    allow(subscription).to receive(:[]).with("current_period_end").and_return(current_period_end)
     allow(subscription).to receive(:[]).with("trial_end").and_return(trial_end)
     subscription
   end

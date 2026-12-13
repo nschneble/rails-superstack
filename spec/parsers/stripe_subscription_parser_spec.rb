@@ -61,4 +61,33 @@ RSpec.describe StripeSubscriptionParser do
 
     expect(result[:current_period_end_at]).to be_within(1.second).of(Time.zone.at(timestamp))
   end
+
+  it "reads the current period end from the first subscription item" do
+    timestamp = 30.days.from_now.to_i
+    subscription = Stripe::Subscription.construct_from(
+      id: "sub_test",
+      object: "subscription",
+      status: "active",
+      items: { object: "list", data: [ { id: "si_test", object: "subscription_item", current_period_end: timestamp } ] }
+    )
+
+    result = parser.call(subscription)
+
+    expect(result[:current_period_end_at]).to be_within(1.second).of(Time.zone.at(timestamp))
+  end
+
+  it "sets the current period end to nil when the item has none" do
+    result = parser.call(build_stripe_subscription(price_id: nil, current_period_end: nil))
+
+    expect(result[:current_period_end_at]).to be_nil
+  end
+
+  it "sets the current period end to nil when the subscription has no items" do
+    sub = build_stripe_subscription(price_id: nil, current_period_end: 2.days.from_now.to_i)
+    allow(sub.items).to receive(:data).and_return([])
+
+    result = parser.call(sub)
+
+    expect(result[:current_period_end_at]).to be_nil
+  end
 end
