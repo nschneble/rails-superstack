@@ -59,4 +59,24 @@ RSpec.describe "Passwordless sessions", type: :request do
       post sign_in_path, params: { passwordless: { email: "existing@example.com" } }
     }.not_to change(User, :count)
   end
+
+  it "signs out with DELETE and redirects to application root" do
+    user = create(:user)
+    passwordless_sign_in(user)
+
+    delete auth_sign_out_path
+
+    expect(response).to redirect_to(root_path)
+    expect(flash[:notice]).to eq("You've signed out successfully")
+  end
+
+  it "clears the session on sign out" do
+    user = create(:user)
+    passwordless_sign_in(user)
+
+    delete auth_sign_out_path
+    get auth_sign_in_path, headers: { HTTP_REFERER: auth_sign_in_path }
+
+    expect(response).to have_http_status(:ok)
+  end
 end
